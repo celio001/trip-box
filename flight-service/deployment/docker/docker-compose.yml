@@ -1,0 +1,31 @@
+name: tripbox-flight-service
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: tripbox-flight-service-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: flight-service
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_flight:/var/lib/postgresql/data
+    networks:
+      - flight_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+    name: tripbox-flight-service-postgres-data
+
+networks:
+  flight_network:
+    name: tripbox-flight-service-network
+    driver: bridge
