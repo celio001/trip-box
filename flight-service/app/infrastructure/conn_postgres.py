@@ -14,7 +14,7 @@ engine = create_engine(
     poolclass=QueuePool,
     pool_size=settings.db_pool_size,
     max_overflow=settings.db_max_overflow,
-    pool_pre_ping=True,  # descarta conexões que o banco já fechou
+    pool_pre_ping=True,  
     echo=settings.debug,
 )
 
@@ -22,10 +22,7 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
 def get_db() -> Iterator[Session]:
-    """
-    Dependência de sessão para o FastAPI; o commit fica por conta de quem usa.
-    Uso: db: Session = Depends(get_db)
-    """
+    """FastAPI dependency. Does not commit."""
     db = SessionLocal()
     try:
         yield db
@@ -35,10 +32,7 @@ def get_db() -> Iterator[Session]:
 
 @contextmanager
 def get_db_context() -> Iterator[Session]:
-    """
-    Sessão fora do FastAPI, com commit ao sair e rollback em caso de erro.
-    Uso: with get_db_context() as db:
-    """
+    """For use outside FastAPI. Commits on exit, rolls back on error."""
     db = SessionLocal()
     try:
         yield db
