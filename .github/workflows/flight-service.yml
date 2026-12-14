@@ -59,4 +59,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - run: make validate-image
+      - run: docker build --check -f deployment/docker/Dockerfile .
+      # builds the image, applies the migrations and starts the API
+      - run: make up
+      - run: curl -fs --retry 30 --retry-delay 1 --retry-all-errors -o /dev/null http://localhost:8000/openapi.json
+      - if: failure()
+        run: docker compose -f deployment/docker/docker-compose.yml logs
