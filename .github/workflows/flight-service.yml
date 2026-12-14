@@ -1,0 +1,62 @@
+name: flight-service
+
+# runs only for this service, as if it lived in its own repository
+on:
+  push:
+    branches: [main]
+    paths:
+      - "flight-service/**"
+      - ".github/workflows/flight-service.yml"
+  pull_request:
+    paths:
+      - "flight-service/**"
+      - ".github/workflows/flight-service.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flight-service-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: flight-service
+
+jobs:
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.15"
+          enable-cache: true
+          cache-dependency-glob: flight-service/uv.lock
+      - run: uv sync --locked
+      - run: make test-unit
+
+  integration-tests:
+    name: Integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.15"
+          enable-cache: true
+          cache-dependency-glob: flight-service/uv.lock
+      - run: uv sync --locked
+      - run: make test-integration
+
+  validate-image:
+    name: Validate image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: make validate-image
