@@ -1,29 +1,15 @@
-"""Throwaway database for integration tests. Import it before anything that reads settings."""
+"""Throwaway database for integration tests."""
 
-import os
 import unittest
 from pathlib import Path
-from uuid import uuid4
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import create_engine, make_url, text
+from sqlalchemy import create_engine, text
 
-SERVER_URL = make_url(
-    os.environ.get(
-        "TEST_DATABASE_SERVER_URL",
-        "postgresql+psycopg://postgres:postgres@localhost:5432/postgres",
-    )
-)
-NAME = f"flight_service_test_{uuid4().hex[:12]}"
-
-# environment variables take precedence over .env, so the dev database is never touched
-os.environ["DATABASE_URL"] = SERVER_URL.set(database=NAME).render_as_string(hide_password=False)
-os.environ.setdefault("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092")
-os.environ["DEBUG"] = "false"
-
-from app.infrastructure.conn_postgres import SessionLocal, engine  # noqa: E402
-from app.models import Base  # noqa: E402
+from app.infrastructure.conn_postgres import SessionLocal, engine
+from app.models import Base
+from test.integration import NAME, SERVER_URL
 
 
 def _admin(statement: str) -> None:
@@ -39,6 +25,8 @@ def _drop() -> None:
 
 
 def create_database() -> None:
+    if engine.url.database != NAME:
+        raise RuntimeError(f"refusing to run against database {engine.url.database}")
     _admin(f'CREATE DATABASE "{NAME}"')
     unittest.addModuleCleanup(_drop)
     command.upgrade(Config(Path(__file__).parents[2] / "alembic.ini"), "head")

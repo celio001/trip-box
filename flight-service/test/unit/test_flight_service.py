@@ -1,5 +1,5 @@
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 from psycopg.errors import ForeignKeyViolation, UniqueViolation
@@ -13,7 +13,7 @@ from app.core.service.flight_service import (
 )
 from app.models import Flight, FlightReservation, OutboxMessage
 
-DEPARTURE = datetime(2027, 1, 10, 8, 0, tzinfo=timezone.utc)
+DEPARTURE = datetime(2027, 1, 10, 8, 0, tzinfo=UTC)
 
 
 class FakeSession:

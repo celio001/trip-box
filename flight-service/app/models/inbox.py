@@ -21,6 +21,7 @@ class InboxMessage(Base):
     topic: Mapped[str] = mapped_column(String(100))
     partition: Mapped[int]
     offset: Mapped[int] = mapped_column(BigInteger)
-    status: Mapped[str] = mapped_column(String(20), server_default="PROCESSED")  # PROCESSED | FAILED
+    # PROCESSED | FAILED
+    status: Mapped[str] = mapped_column(String(20), server_default="PROCESSED")
     received_at: Mapped[datetime] = mapped_column(server_default=func.now())
     processed_at: Mapped[datetime | None]

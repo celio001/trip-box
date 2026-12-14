@@ -26,8 +26,10 @@ class OutboxMessage(Base):
     topic: Mapped[str] = mapped_column(String(100), server_default="flight.replies")
     message_key: Mapped[str] = mapped_column(String(100))  # booking_id, keeps partition order
     payload: Mapped[dict[str, Any]] = mapped_column(JSONB)
-    headers: Mapped[dict[str, Any]] = mapped_column(JSONB)  # correlation_id, causation_id, traceparent
-    status: Mapped[str] = mapped_column(String(20), server_default="PENDING")  # PENDING | PUBLISHED | FAILED
+    # correlation_id, causation_id, traceparent
+    headers: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    # PENDING | PUBLISHED | FAILED
+    status: Mapped[str] = mapped_column(String(20), server_default="PENDING")
     attempts: Mapped[int] = mapped_column(server_default=text("0"))
     last_error: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())

@@ -1,16 +1,15 @@
 import unittest
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 from sqlalchemy import func, select
 
-from test.integration.database import DatabaseTestCase, SessionLocal, create_database
-
 from app.core.service.flight_service import DuplicateFlightError, create_flight, reserve_flight
 from app.models import Flight, FlightReservation, InboxMessage, OutboxMessage
+from test.integration.database import DatabaseTestCase, SessionLocal, create_database
 
-DEPARTURE = datetime(2027, 1, 10, 8, 0, tzinfo=timezone.utc)
+DEPARTURE = datetime(2027, 1, 10, 8, 0, tzinfo=UTC)
 
 
 def setUpModule():

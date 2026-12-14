@@ -9,10 +9,9 @@ from urllib.request import Request, urlopen
 
 import uvicorn
 
-from test.integration.database import DatabaseTestCase, SessionLocal, create_database
-
 from app.main import app
 from app.models import Flight
+from test.integration.database import DatabaseTestCase, SessionLocal, create_database
 
 PAYLOAD = {
     "flight_number": "TB1234",
