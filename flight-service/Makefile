@@ -2,7 +2,7 @@ COMPOSE := docker compose -f deployment/docker/docker-compose.yml
 UNITTEST := uv run python -m unittest discover -t .
 
 .DEFAULT_GOAL := help
-.PHONY: help install db-up db-down db-logs migrate migration run start test test-unit test-integration up
+.PHONY: help install db-up db-down db-logs migrate migration run start test test-unit test-integration up lint lint-fix
 
 help: ## Lista os comandos
 	@awk -F':.*## ' '/^[a-z-]+:.*## / {printf "  %-18s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -33,6 +33,12 @@ run: ## Sobe a API na porta 8000
 	uv run python -m app.main
 
 start: db-up migrate run ## Sobe o banco, aplica as migrations e inicia a API
+
+lint: ## Checa o código com o ruff
+	uv run ruff check .
+
+lint-fix: ## Corrige o que o ruff consegue corrigir sozinho
+	uv run ruff check . --fix
 
 test: db-up ## Roda todos os testes
 	$(UNITTEST) -s test
