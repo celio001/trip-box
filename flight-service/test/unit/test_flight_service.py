@@ -196,6 +196,25 @@ class ReserveFlightTest(unittest.TestCase):
                 self.assertEqual(reply.event_type, event)
                 self.assertEqual(reply.payload["seats"], 3)
 
+    def test_logs_the_outcome(self):
+        flight = self.make_flight()
+        cases = [
+            # name, session, seats, level, message, outcome
+            ("reserved", FakeSession(flight=flight), 2, "INFO", "flight reserved", "success"),
+            ("rejected", FakeSession(flight=flight), 99, "WARNING",
+             "flight reservation rejected", "failure"),
+            ("redelivery", FakeSession(redelivery=True), 2, "INFO",
+             "redelivered message ignored", None),
+        ]
+        for name, db, seats, level, message, outcome in cases:
+            with self.subTest(name), self.assertLogs("app") as logs:
+                self.reserve(db, flight_id=flight.id, seats=seats)
+
+                [record] = logs.records
+                self.assertEqual((record.levelname, record.getMessage()), (level, message))
+                self.assertEqual(record.fields.get("event.outcome"), outcome)
+                self.assertEqual(record.fields["booking.id"], self.booking_id)
+
     def test_redelivery_does_nothing(self):
         flight = self.make_flight()
         db = FakeSession(flight=flight, redelivery=True)
