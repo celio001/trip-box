@@ -138,7 +138,6 @@ def reserve_flight(
 
     payload = {"booking_id": str(booking_id), "flight_id": str(flight_id), "seats": seats}
     if reservation is None:
-        # no row to point to: the flight_id FK and seats > 0 would reject it
         aggregate_id, status = booking_id, "REJECTED"
         payload["failure_reason"] = failure_reason
     else:
