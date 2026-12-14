@@ -1,0 +1,8 @@
+# allowlist, so .env and local files never reach the image
+*
+!pyproject.toml
+!uv.lock
+!alembic.ini
+!alembic
+!app
+**/__pycache__
