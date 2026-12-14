@@ -7,6 +7,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.infrastructure.logger import log
 from app.models import Flight, FlightReservation, InboxMessage, OutboxMessage
 
 REPLY_EVENTS = {
@@ -88,6 +89,8 @@ def reserve_flight(
     traceparent: str | None = None,
 ) -> OutboxMessage | None:
     """Handles a ReserveFlight command. Returns None for a redelivery. The caller commits."""
+    context = log.with_field("message.id", message_id).with_field("booking.id", booking_id)
+
     received = db.scalar(
         insert(InboxMessage)
         .values(
@@ -104,6 +107,7 @@ def reserve_flight(
         .returning(InboxMessage.message_id)
     )
     if received is None:
+        context.with_event("flight-reserve").info("redelivered message ignored")
         return None
 
     flight = db.get(Flight, flight_id, with_for_update=True, populate_existing=True)
@@ -112,6 +116,7 @@ def reserve_flight(
         select(FlightReservation).where(FlightReservation.booking_id == booking_id)
     )
 
+    already_reserved = reservation is not None
     failure_reason = None
     if reservation is None:
         if flight is None:
@@ -165,4 +170,22 @@ def reserve_flight(
     )
     db.add(reply)
     db.flush()
+
+    context = (
+        context.with_event("flight-reserve", "failure" if status == "REJECTED" else "success")
+        .with_field("flight.id", payload["flight_id"])
+        .with_field("flight.seats", payload["seats"])
+        .with_field("reservation.status", status)
+    )
+    if reservation is not None:
+        context = context.with_field("reservation.id", reservation.id)
+
+    if already_reserved:
+        context.info("booking already had a reservation, reply queued again")
+    elif status == "REJECTED":
+        context.with_field("event.reason", payload["failure_reason"]).warn(
+            "flight reservation rejected"
+        )
+    else:
+        context.info("flight reserved")
     return reply
