@@ -21,6 +21,25 @@ services:
       timeout: 5s
       retries: 5
 
+  flight-service:
+    build:
+      context: ../..
+      dockerfile: deployment/docker/Dockerfile
+    image: flight-service:local
+    container_name: tripbox-flight-service-api
+    restart: unless-stopped
+    command: ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@postgres:5432/flight-service
+      KAFKA_BOOTSTRAP_SERVERS: localhost:9092
+    ports:
+      - "8000:8000"
+    networks:
+      - flight_network
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   postgres_flight:
     name: tripbox-flight-service-postgres-data
