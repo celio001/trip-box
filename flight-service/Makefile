@@ -2,7 +2,7 @@ COMPOSE := docker compose -f deployment/docker/docker-compose.yml
 UNITTEST := uv run python -m unittest discover -t .
 
 .DEFAULT_GOAL := help
-.PHONY: help install db-up db-down db-logs migrate migration run start test test-unit test-integration validate-image up
+.PHONY: help install db-up db-down db-logs migrate migration run start test test-unit test-integration up
 
 help: ## Lista os comandos
 	@awk -F':.*## ' '/^[a-z-]+:.*## / {printf "  %-18s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -42,6 +42,3 @@ test-unit: ## Roda só os testes unitários
 
 test-integration: db-up ## Roda só os testes de integração
 	$(UNITTEST) -s test/integration
-
-validate-image: db-up ## Constrói a imagem Docker e faz um smoke test
-	./scripts/validate_image.sh
