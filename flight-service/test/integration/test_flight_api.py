@@ -91,6 +91,20 @@ class CreateFlightApiTest(DatabaseTestCase):
         self.assertIn("flight already exists", body["detail"])
         self.assertEqual(self.count_flights(), 1)
 
+    def test_logs_the_outcome(self):
+        cases = [
+            ("created", PAYLOAD, "flight created", None),
+            ("duplicate", PAYLOAD, "flight already exists", "DUPLICATE_FLIGHT"),
+            ("invalid", PAYLOAD | {"destination": "GRU"}, "invalid flight", "INVALID_FLIGHT"),
+        ]
+        for name, payload, message, code in cases:
+            with self.subTest(name), self.assertLogs("app") as logs:
+                post(payload)
+
+                [record] = logs.records
+                self.assertEqual(record.getMessage(), message)
+                self.assertEqual(record.fields.get("error.code"), code)
+
     def test_rejects_bad_requests(self):
         cases = [
             ("same airports", {"destination": "GRU"}, 400),
