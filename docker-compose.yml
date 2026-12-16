@@ -23,7 +23,7 @@ services:
       KAFKA_DEFAULT_REPLICATION_FACTOR: 1
       KAFKA_MIN_INSYNC_REPLICAS: 1
     volumes:
-      - ./kafka1/data:/var/lib/kafka/data
+      - kafka1_data:/var/lib/kafka/data
     networks:
       - app-network
     healthcheck:
@@ -75,3 +75,12 @@ services:
       - kafka1
     networks:
       - app-network
+
+volumes:
+  kafka1_data:
+    name: tripbox-kafka1-data
+
+networks:
+  app-network:
+    name: tripbox-network
+    driver: bridge
