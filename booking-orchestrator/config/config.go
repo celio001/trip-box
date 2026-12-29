@@ -17,13 +17,13 @@ type App struct {
 }
 
 type PostgresConfig struct {
-	Dsn               string `mapstructure:"dsn"`
-	MaxConns          int32  `mapstructure:"max_conns"`
-	MinConns          int32  `mapstructure:"min_conns"`
-	MaxConnLifetime   string `mapstructure:"max_conn_lifetime"`
-	MaxConnIdleTime   string `mapstructure:"max_conn_idle_time"`
-	HealthCheckPeriod string `mapstructure:"health_check_period"`
-	ConnectTimeout    string `mapstructure:"connect_timeout"`
+	Dsn               string        `mapstructure:"dsn"`
+	MaxConns          int32         `mapstructure:"max_conns"`
+	MinConns          int32         `mapstructure:"min_conns"`
+	MaxConnLifetime   time.Duration `mapstructure:"max_conn_lifetime"`
+	MaxConnIdleTime   time.Duration `mapstructure:"max_conn_idle_time"`
+	HealthCheckPeriod time.Duration `mapstructure:"health_check_period"`
+	ConnectTimeout    time.Duration `mapstructure:"connect_timeout"`
 }
 
 func LoadEnvs() *Config {
@@ -36,10 +36,10 @@ func LoadEnvs() *Config {
 			Dsn:               getEnv("POSTGRES_DSN", "postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable"),
 			MaxConns:          getEnvInt32("POSTGRES_MAX_CONNS", 10),
 			MinConns:          getEnvInt32("POSTGRES_MIN_CONNS", 2),
-			MaxConnLifetime:   getEnvDuration("POSTGRES_MAX_CONN_LIFETIME", time.Hour).String(),
-			MaxConnIdleTime:   getEnvDuration("POSTGRES_MAX_CONN_IDLE_TIME", 30*time.Minute).String(),
-			HealthCheckPeriod: getEnvDuration("POSTGRES_HEALTH_CHECK_PERIOD", time.Minute).String(),
-			ConnectTimeout:    getEnvDuration("POSTGRES_CONNECT_TIMEOUT", 5*time.Second).String(),
+			MaxConnLifetime:   getEnvDuration("POSTGRES_MAX_CONN_LIFETIME", time.Hour),
+			MaxConnIdleTime:   getEnvDuration("POSTGRES_MAX_CONN_IDLE_TIME", 30*time.Minute),
+			HealthCheckPeriod: getEnvDuration("POSTGRES_HEALTH_CHECK_PERIOD", time.Minute),
+			ConnectTimeout:    getEnvDuration("POSTGRES_CONNECT_TIMEOUT", 5*time.Second),
 		},
 	}
 }
