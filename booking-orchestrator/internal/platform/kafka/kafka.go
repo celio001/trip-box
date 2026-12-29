@@ -6,6 +6,21 @@ import (
 	kafkago "github.com/segmentio/kafka-go"
 )
 
+const (
+	TopicFlightCommand = "flight.command"
+	TopicFlightReplies = "flight.replies"
+
+	TopicHotelCommand = "hotel.command"
+	TopicHotelReplies = "hotel.replies"
+
+	TopicCarCommand = "car.command"
+	TopicCarReplies = "car.replies"
+
+	TopicPaymentCommand = "payment.command"
+	TopicPaymentReplies = "payment.replies"
+)
+
+
 func NewWriter(brokers []string, topic string) *kafkago.Writer {
 	return &kafkago.Writer{
 		Addr:         kafkago.TCP(brokers...),
