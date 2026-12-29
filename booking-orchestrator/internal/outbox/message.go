@@ -1,12 +1,9 @@
 package outbox
 
 import (
-	"context"
 	"encoding/json"
 	"time"
 	"uuid"
-
-	"github.com/celio001/tripbox/booking-orchestrator/internal/platform/database"
 )
 
 type Message struct {
@@ -18,11 +15,6 @@ type Message struct {
 	Payload     json.RawMessage
 	Headers     json.RawMessage
 	CreatedAt   time.Time
-}
-
-type Repository interface {
-	Create(ctx context.Context, message Message) error
-	WithTx(tx database.Tx) Repository
 }
 
 // NewMessage keys the message by aggregate, so its messages stay in one partition.
