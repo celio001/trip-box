@@ -1,0 +1,11 @@
+# Binaries
+/bin/
+*.exe
+*.so
+*.dylib
+
+# Tests, coverage and profiling
+*.test
+*.out
+coverage.html
+*.prof
